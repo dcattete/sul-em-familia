@@ -1,5 +1,5 @@
 'use strict';
-const VER='sul-42cab8fb9a',SALT='ZXlglcJggUIkK0/5vfUJZg==',IT=600000;
+const VER='sul-bd3fe95bb5',SALT='ZXlglcJggUIkK0/5vfUJZg==',IT=600000;
 const $=(s,r=document)=>r.querySelector(s),A=$('#app'),sheet=$('#sheet');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D,KEY,S,view={t:'hoje'},mapUrl={},wx={},mapa=null,gpsId=null,gps=null;
@@ -15,7 +15,7 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().tr
 async function chave(f){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(f)),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:IT,salt:Uint8Array.from(atob(SALT),c=>c.charCodeAt(0))},b,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function abre(u,k=KEY){const r=await fetch(u);if(!r.ok)throw Error('rede');const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}
-async function entra(k,guarda){const t=await abre('d.bin',k);D=JSON.parse(new TextDecoder().decode(t));KEY=k;if(guarda)await kv.set('k',k).catch(()=>{});S=Object.assign(novo(),await kv.get('s').catch(()=>null)||{});$('#tabs').hidden=false;render();navigator.storage?.persist?.().catch?.(()=>{})}
+async function entra(k,guarda){const t=await abre('d.bin',k);D=JSON.parse(new TextDecoder().decode(t));KEY=k;if(guarda)await kv.set('k',k).catch(()=>{});S=Object.assign(novo(),await kv.get('s').catch(()=>null)||{});S.p.forEach((p,i)=>{if(p.n==='Jogador '+(i+1))p.n=D.jog[i]});$('#tabs').hidden=false;render();navigator.storage?.persist?.().catch?.(()=>{})}
 function lock(msg=''){$('#tabs').hidden=true;A.innerHTML=`<form class="lock" id="lf"><img src="icon-192.png" alt=""><h1>Sul em família</h1><p class="mut">Digite a frase da família. Só é pedida uma vez neste aparelho.</p><label for="fr">Frase</label><input id="fr" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><label class="ck" style="border:0;padding:0 0 8px"><input type="checkbox" id="ver">Mostrar a frase</label><button class="btn w">Entrar</button><p id="er" role="alert">${esc(msg)}</p></form>`;
  $('#ver').onchange=e=>$('#fr').type=e.target.checked?'text':'password';
  $('#lf').onsubmit=async e=>{e.preventDefault();$('#er').textContent='Abrindo…';try{await entra(await chave($('#fr').value),true)}catch(x){const el=$('#er');if(el)el.textContent=x.message==='rede'||x instanceof TypeError?'Sem conexão. Tente de novo com internet.':'Frase incorreta. Confira as palavras.'}}}
@@ -134,7 +134,7 @@ const X={tab(v){stopG();view={t:v,m:view.m};render()},dia(v){view={t:'dias',i:+v
  gps(){toast('Procurando você…');local().then(g=>{gps=g;eu(true);if(gpsId==null)gpsId=navigator.geolocation.watchPosition(p=>{gps=[p.coords.latitude,p.coords.longitude,p.coords.accuracy];eu()},()=>{},{enableHighAccuracy:true})}).catch(errG)},
  jog(v){S.cur=+v;view.q=view.qr=undefined;save();render(false)},kt(v){view.k=v;view.q=view.qr=undefined;render(false)},
  nome(){abreFolha(`<h1>Quem joga?</h1>${S.p.map((p,i)=>`<label for="n${i}">Passaporte ${i+1}</label><input type="text" id="n${i}" maxlength="18" value="${esc(p.n)}">`).join('')}<button class="btn w" data-a="ns">Salvar nomes</button>`)},
- ns(){S.p.forEach((p,i)=>p.n=$('#n'+i).value.trim()||'Jogador '+(i+1));save();fecha();render(false)},
+ ns(){S.p.forEach((p,i)=>p.n=$('#n'+i).value.trim()||D.jog[i]);save();fecha();render(false)},
  car(v){carimbo(v)},ce(v){lerX();rasc.e=+v;const y=$('.sh').scrollTop;desenhaC();$('.sh').scrollTop=y},
  cg(){lerX();toast('Conferindo…');local().then(g=>{gps=g;if(!rasc)return;const q=D.pl[rasc.p],d=dist(g[0],g[1],q[0],q[1]);if(d<1.5+g[2]/1000){lerX();rasc.gps=true;desenhaC();toast('Confirmado! +5 pontos')}else toast(`Você está a ${d.toFixed(1).replace('.',',')} km. Chegue mais perto!`)}).catch(errG)},
  async cs(){lerX();const r=rasc,p=S.p[r.j],a=nivel(pontos(p)).i,o=p.st[r.p],mA=medalhas(p).filter(m=>m[3]).length;p.st[r.p]={t:o?.t||Date.now(),e:r.e,x:r.x,f:r.f,gps:r.gps};rasc=null;fecha();render(false);await save();const n=nivel(pontos(p));if(r.novo)confete();toast(n.i>a?`Subiu de nível: ${n.n}!`:medalhas(p).filter(m=>m[3]).length>mA?'Medalha nova!':r.novo?'Carimbado!':'Salvo')},
