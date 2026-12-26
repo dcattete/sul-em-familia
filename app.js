@@ -1,5 +1,5 @@
 'use strict';
-const VER='sul-b4db154690',SALT='ZXlglcJggUIkK0/5vfUJZg==',IT=600000;
+const VER='sul-1fc80eb78a',SALT='ZXlglcJggUIkK0/5vfUJZg==',IT=600000;
 const $=(s,r=document)=>r.querySelector(s),A=$('#app'),sheet=$('#sheet');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D,KEY,S,view={t:'hoje'},mapUrl={},wx={},mapa=null,gpsId=null,gps=null;
