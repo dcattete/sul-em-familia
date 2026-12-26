@@ -1,5 +1,5 @@
 'use strict';
-const VER='sul-577de4cabd',SALT='ZXlglcJggUIkK0/5vfUJZg==',IT=600000;
+const VER='sul-78e54ec667',SALT='ZXlglcJggUIkK0/5vfUJZg==',IT=600000;
 const $=(s,r=document)=>r.querySelector(s),A=$('#app'),sheet=$('#sheet');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D,KEY,S,view={t:'hoje'},mapUrl={},wx={},mapa=null,gpsId=null,gps=null;
@@ -24,7 +24,7 @@ const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(..
 let SK;const chaveS=async()=>SK??=await crypto.subtle.importKey('raw',de64(D.sync.k),'AES-GCM',false,['encrypt','decrypt']);
 const fecha64=async t=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await chaveS(),new TextEncoder().encode(t))),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return b64(o)};
 const abre64=async s=>{const u=de64(s);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},await chaveS(),u.slice(12)))};
-async function api(p,o={}){const r=await fetch(`https://api.github.com/repos/${D.sync.r}/contents/${D.sync.p}/${p}${o.method?'':'?t='+Date.now()}`,{cache:'no-store',...o,headers:{Authorization:'Bearer '+D.sync.t,Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});if(r.status===404&&!o.method)return null;if(!r.ok){const e=Error('api');e.s=r.status;throw e}return o.raw?r.text():r.json()}
+async function api(p,o={}){const ac=new AbortController,to=setTimeout(()=>ac.abort(),25000);try{const r=await fetch(`https://api.github.com/repos/${D.sync.r}/contents/${D.sync.p}/${p}${o.method?'':'?t='+Date.now()}`,{cache:'no-store',signal:ac.signal,...o,headers:{Authorization:'Bearer '+D.sync.t,Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});if(r.status===404&&!o.method)return null;if(!r.ok){const e=Error('api');e.s=r.status;throw e}return await(o.raw?r.text():r.json())}finally{clearTimeout(to)}}
 const poe=(p,c,sha)=>api(p,{method:'PUT',body:JSON.stringify({message:'sync',content:c,...(sha?{sha}:{})})});
 async function hash(f){if(!FH.has(f)){const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(f)))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('');FH.set(f,h);FT.set(h,f)}return FH.get(f)}
 async function leve(){const o=plano(S);for(const k in o)if(k.includes('|st|')&&o[k].f?.startsWith('data:'))o[k]={...o[k],f:'#'+await hash(o[k].f)};return o}
@@ -38,7 +38,7 @@ async function sincroniza(){if(!D?.sync)return;if(ocup){denovo=true;return}ocup=
   const cheio=Object.fromEntries(Object.entries(m.o).map(([k,x])=>k.includes('|st|')&&x.f?.startsWith('#')&&FT.has(x.f.slice(1))?[k,{...x,f:FT.get(x.f.slice(1))}]:[k,x])),novoU=copia(cheio),mud=Object.keys(cheio).some(k=>novoU[k]!==ULT[k])||Object.keys(ULT).some(k=>!(k in novoU)&&m.c[k]);
   if(mud){S=monta(cheio,m.c);ULT=copia(plano(S));await grava();atualiza()}else S.c=m.c;
   sync={e:'ok',t:Date.now()};break}
- }catch(e){sync.err=String(e.stack||e);sync={...sync,e:e.s===401||e.s===403?'chave':'off'}}finally{ocup=false;selo();if(denovo)agenda(500)}}
+ }catch(e){sync.err=String(e.stack||e);sync={...sync,e:e.s===401||e.s===403?'chave':'off'};if(sync.e==='off'&&navigator.onLine!==false)agenda(8000)}finally{ocup=false;selo();if(denovo)agenda(500)}}
 const fecha64Txt=async t=>btoa(await fecha64(t));
 const agenda=ms=>{if(!D?.sync)return;clearTimeout(ag);ag=setTimeout(sincroniza,ms)};
 const txtSync=()=>!D.sync?'Salvo só neste aparelho':sync.e==='ok'?'Sincronizado às '+new Date(sync.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):sync.e==='chave'?'Sincronização recusada: avise um adulto':sync.e==='off'?'Sem conexão. Envio assim que voltar':'Sincronizando…';
