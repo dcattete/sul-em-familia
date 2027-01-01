@@ -1,4 +1,4 @@
-const V='sul-7b3538be86',F=["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "d.bin", "m/regiao.bin", "m/serra.bin", "m/dia26.bin", "m/dia27.bin", "m/ilha.bin", "m/norte.bin", "m/dia29.bin", "m/dia01.bin", "m/dia02.bin", "m/surf_ilha.bin", "m/surf_sul.bin", "m/surf_bomb.bin"];
+const V='sul-025ae0eda3',F=["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "d.bin", "m/regiao.bin", "m/serra.bin", "m/dia26.bin", "m/dia27.bin", "m/ilha.bin", "m/norte.bin", "m/dia29.bin", "m/dia01.bin", "m/dia02.bin", "m/surf_ilha.bin", "m/surf_sul.bin", "m/surf_bomb.bin"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
